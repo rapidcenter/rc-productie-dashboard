@@ -4838,7 +4838,7 @@ window.addEventListener('DOMContentLoaded', async function(){
     chart.data.datasets = chart.data.datasets.filter(function(ds){
       var l = String(ds.label || '');
       return l !== 'Aantal orders' && l !== 'Verwerkt' && l !== 'Finished'
-        && l !== '_lttot' && l !== 'OTIF %' && l.indexOf('Gem.') !== 0 && _LT_ORDER.indexOf(l) < 0;
+        && l !== '_lttot' && l !== 'OTIF %' && l !== 'Te laat' && l.indexOf('Gem.') !== 0 && _LT_ORDER.indexOf(l) < 0;
     });
     chart.data.datasets.unshift({
       type: 'line', label: '_lttot', data: openTot, yAxisID: 'y1',
@@ -4879,6 +4879,29 @@ window.addEventListener('DOMContentLoaded', async function(){
         pointBackgroundColor: _otifCol, pointBorderColor: _otifCol, pointBorderWidth: 1.5,
         fill: false, tension: 0.35, spanGaps: true, order: 1,
         datalabels: { display: false }
+      });
+      // Rode 'Te laat'-lijn (eigen aantal, geen %): zelfde bron als de OTIF%-lijn en de
+      // tooltip-samenvatting (__rcOtifByDay[k].late + overdue-openstaand). Toont het
+      // ABSOLUTE aantal te-laat-orders per dag naast de OTIF%-lijn (die alleen het relatieve
+      // percentage laat zien) - met Floris afgestemd (optie B: alléén 'te laat', early/on-time
+      // niet als losse lijnen, want dat zit al impliciet in de OTIF%-lijn en maakt de toch al
+      // drukke verleden-kant van deze grafiek onleesbaar).
+      var _teLaat = dayKeys.map(function(k){
+        if (k > _otTodayK) return null;                          // toekomst: geen data
+        var _r = (window.__rcOtifByDay || {})[k];
+        var _o = (window.__rcOtifOverdueByDay || {})[k] || 0;
+        var _nn = (_r ? _r.n : 0) + _o;
+        if (!_nn) return null;                                   // geen orders die dag -> gat
+        return (_r ? (_r.late || 0) : 0) + _o;
+      });
+      chart.data.datasets.push({
+        type: 'line', label: 'Te laat', data: _teLaat, yAxisID: 'y1',
+        borderColor: '#EF4444', backgroundColor: 'rgba(239,68,68,0.10)',
+        borderDash: [6, 4], borderWidth: 2, pointRadius: 3, pointHoverRadius: 5,
+        pointBackgroundColor: '#EF4444', pointBorderColor: '#EF4444',
+        fill: false, tension: 0.35, spanGaps: true, order: 1,
+        datalabels: { color: '#EF4444', font: { weight: 'bold', size: 10 }, align: 'top', offset: 4,
+          formatter: function(v){ return (v && v > 0) ? v : ''; } }
       });
     }
     try {
