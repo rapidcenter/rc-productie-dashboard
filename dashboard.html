@@ -2264,7 +2264,8 @@ function toggleRow(rowEl){
       const vol = p.volume_mm3 ? fmtNum(p.volume_mm3/1000) : '—';
       const bbox = p.volume_bbox_mm3 ? fmtNum(p.volume_bbox_mm3/1000) : '—';
       const lbl = statusLabel(p.status);
-      const bld = (p.builds && p.builds.length) ? p.builds.map(b=>'<span class="rd-build">'+b+'</span>').join(' ') : '—';
+      const _bl = (p.builds && p.builds.length) ? p.builds : (window.__rcBuildByCustomId||{})[p.custom_id];
+      const bld = (_bl && _bl.length) ? _bl.map(b=>'<span class="rd-build">'+b+'</span>').join(' ') : '—';
       const rowCls = 'rd-row' + (p.is_open ? '' : ' shipped');
       h += '<div class="'+rowCls+'"><span>'+(p.custom_id||'—')+'</span><span style="color:var(--ink3);font-size:10.5px">'+(p.material||'—')+'</span><span>'+(p.part_name||'—')+'</span><span>'+bld+'</span><span><span class="pill" style="'+pillStyle(p.status)+'">'+lbl+'</span></span><span>'+pps+'</span><span style="text-align:right">'+vol+'</span><span style="text-align:right">'+bbox+'</span><span style="text-align:right">'+(p.qty||1)+'</span></div>';
     });
@@ -3526,7 +3527,7 @@ window.addEventListener('DOMContentLoaded', async function(){
         var byProject = {};
         var ppsByCustomId = {};   // customId -> [stapnamen] (Nabehandeling)
         var ppsNameById = {};     // ppsId -> naam (fallback voor parts buiten venster)
-        var buildByCustomId = {}; // customId -> [BUILD-xxxxx] (Build-ID kolom in part-detail)
+        var buildByCustomId = window.__rcBuildByCustomId = window.__rcBuildByCustomId || {}; // customId -> [BUILD-xxxxx]; globaal zodat het over auto-refreshes heen blijft (Build-ID kolom)
         var ptByProject = {};     // projectId -> productionTimeName (afgesproken levertermijn)
         for (var off = 0, pg = 0; pg < 40; off += 200, pg++){
           var q = 'limit=200&offset=' + off
